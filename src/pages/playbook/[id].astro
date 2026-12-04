@@ -1,0 +1,62 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categories } from '../../lib/playbook-categories';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('playbook');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const category = categories.find((item) => item.id === entry.data.category);
+if (!category) throw new Error(`カテゴリが見つかりません: ${entry.data.category}`);
+---
+
+<BaseLayout title={`${entry.data.title} | Playbook`} description={entry.data.summary}>
+  <div class="page-shell detail-shell" data-color={entry.data.color}>
+    <a class="back-link" href="/playbook">← Playbook に戻る</a>
+    <header class="detail-header">
+      <p class="eyebrow">{category.labelEn.toUpperCase()} / {category.labelJa}</p>
+      <div class="detail-title">
+        <img src={entry.data.icon} alt="" width="64" height="64" />
+        <h1>{entry.data.title}</h1>
+      </div>
+      <p>{entry.data.summary}</p>
+    </header>
+    <article class="prose"><Content /></article>
+    <a class="back-link bottom-back" href="/playbook">← Playbook に戻る</a>
+  </div>
+  <script>
+    const sources = document.querySelectorAll<HTMLElement>('.mermaid-source');
+    if (sources.length > 0) {
+      import('mermaid').then(async ({ default: mermaid }) => {
+        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark' });
+        for (const [index, source] of Array.from(sources).entries()) {
+          try {
+            const { svg } = await mermaid.render(`mermaid-diagram-${index}`, source.textContent ?? '');
+            const diagram = document.createElement('div');
+            diagram.className = 'mermaid-rendered';
+            diagram.innerHTML = svg;
+            source.replaceWith(diagram);
+          } catch (error) {
+            console.error('Mermaid 図の描画に失敗しました:', error);
+            const message = document.createElement('p');
+            message.className = 'mermaid-error';
+            message.textContent = '図を表示できませんでした。以下に元の内容を表示します。';
+            source.before(message);
+          }
+        }
+      }).catch((error: unknown) => {
+        console.error('Mermaid の読み込みに失敗しました:', error);
+        for (const source of sources) {
+          const message = document.createElement('p');
+          message.className = 'mermaid-error';
+          message.textContent = '図を読み込めませんでした。以下に元の内容を表示します。';
+          source.before(message);
+        }
+      });
+    }
+  </script>
+</BaseLayout>
