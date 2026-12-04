@@ -6,8 +6,12 @@
 
 1. このリポジトリを **Use this template → Create a new repository** で自分用にコピー
 2. **Code → Codespaces → Create codespace on main** で開発環境を起動
-3. ワークショップ中に `.github/copilot-instructions.md` と `.github/instructions/frontend.instructions.md` を作成
-4. Copilot Chat に「playbook landing page を作る」よう依頼して、`src/content/playbook/` の Markdown を一覧表示するサイトを作成
+3. Node.js 22.23.4 以降と npm を使い、`npm install` で依存関係をインストール
+4. `npm run dev` を実行し、表示された URL の `/playbook` を開く
+
+日本語 Playbook の詳細ページは `/playbook/<ファイル名>` で表示します。
+`npm run check` で型を検証し、`npm run build` で静的サイトを生成できます。
+`npm test` はサイトをビルドし、一覧と詳細ページの生成を検証します。
 
 ## 構成
 
@@ -24,13 +28,13 @@
 
 ## コンテンツに含まれる要素
 
-`src/content/playbook/` の Markdown には以下が含まれます。サイト構築時にレンダリング対応が必要です：
+`src/content/playbook/` の Markdown には以下が含まれ、詳細ページに表示されます：
 
 - **Mermaid 図** （` ```mermaid ` ブロック）：アーキテクチャ図やフローを表現
-- **コードブロック**：シンタックスハイライト推奨
+- **コードブロック**：シンタックスハイライト付き
 - **テーブル、リスト、見出し**：標準的な Markdown 要素
 
-> 💡 サイト構築のプロンプトで「Mermaid 図をレンダリングできるようにする」と明示すると確実です。
+Mermaid 図の表示にはブラウザーの JavaScript が必要です。
 
 ## Copilot Chat セクションで試すこと
 
@@ -39,4 +43,4 @@
 - `src/content/playbook/ja/` の Markdown を読み込んでカード一覧を表示
 - `src/lib/playbook-categories.ts` から category metadata（label / actor / avatar / description / color）を使う
 - `public/planet-*.webp`、`public/icons/`、Octocat 画像、背景画像を使ってカテゴリごとの見た目を作る
-- その後のステップで詳細ページや presentation mode に拡張する
+- 詳細ページの表示を確認し、必要に応じて presentation mode に拡張する

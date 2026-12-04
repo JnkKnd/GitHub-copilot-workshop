@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categories, localizedCategory } from '../../lib/playbook-categories';
+
+const entries = (await getCollection('playbook')).sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
+const navIds = ['plan', 'develop', 'review', 'secure', 'operate'] as const;
+const navigation = navIds.map((id) => {
+  const category = categories.find((item) => item.id === id);
+  if (!category) throw new Error(`カテゴリが見つかりません: ${id}`);
+  return category;
+});
+---
+
+<BaseLayout title="Playbook | GitHub Copilot">
+  <div class="page-shell">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="status-dot"></span> YOUR GUIDE TO AI-POWERED DEVELOPMENT</p>
+      <h1 id="page-title">GitHub Copilot<br /><span>Playbook.</span></h1>
+      <p class="hero-description">アイデアから運用まで。GitHub と GitHub Copilot で、<br class="desktop-break" />開発のあらゆるステップをもっと自由に。</p>
+      <div class="hero-meta"><span>✦</span> EXPLORE THE SDLC <span class="hero-meta-line"></span> 日本語ガイド</div>
+    </section>
+
+    <nav class="sdlc-nav" aria-label="SDLC ナビゲーション">
+      <div class="section-kicker"><span>01 / NAVIGATION</span><span class="kicker-line"></span></div>
+      <h2>SDLC ナビゲーション</h2>
+      <p>開発ライフサイクルの各フェーズを探索する</p>
+      <ol class="nav-steps">
+        {navigation.map((category, index) => (
+          <li>
+            <a class="nav-button" data-color={category.color} href={`#${category.id}`}>{category.labelEn}</a>
+            {index < navigation.length - 1 && <span class="nav-arrow" aria-hidden="true">→</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="categories">
+      {categories.map((category, index) => {
+        const localized = localizedCategory(category, 'ja');
+        const cards = entries.filter((entry) => entry.data.category === category.id);
+        return (
+          <section class="category-section" id={category.id} data-color={category.color} aria-labelledby={`${category.id}-title`}>
+            <img class="planet" src={`/planet-${category.id}.webp`} alt="" aria-hidden="true" loading="lazy" width="450" height="450" />
+            <div class="category-content">
+              <div class="section-kicker"><span>{String(index + 2).padStart(2, '0')} / {category.labelEn.toUpperCase()}</span><span class="kicker-line"></span></div>
+              <div class="category-heading">
+                <div>
+                  <p class="category-english">{category.icon} {category.labelEn}</p>
+                  <h2 id={`${category.id}-title`}>{localized.label}</h2>
+                </div>
+                {category.avatar && <div class="actor">
+                  <img src={category.avatar} alt="" width="48" height="48" loading="lazy" />
+                  <div><span>MISSION OWNER</span><strong>{localized.actorLabel}</strong></div>
+                </div>}
+              </div>
+              {localized.localizedDescription && <p class="category-description" set:html={localized.localizedDescription} />}
+              <div class="card-grid">
+                {cards.map((entry) => (
+                  <a class="playbook-card" data-color={entry.data.color} href={`/playbook/${entry.id}`}>
+                    <div class="card-top"><img src={entry.data.icon} alt="" width="44" height="44" loading="lazy" /><span class="card-arrow" aria-hidden="true">↗</span></div>
+                    <h3>{entry.data.title}</h3>
+                    <p>{entry.data.summary}</p>
+                    <span class="card-link">PLAYBOOK を読む <span aria-hidden="true">→</span></span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
